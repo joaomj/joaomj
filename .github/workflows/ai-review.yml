@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   ai-review:
-    uses: joaomj/pi-agent-config/.github/workflows/ai-review.yml@5b09c4ab50cca7448c46eb28e4a42203edb67c86
+    uses: joaomj/pi-agent-config/.github/workflows/ai-review.yml@33afac26229acd33bb90a750d1526a66738285ac
     with:
       config-ref: "5b09c4ab50cca7448c46eb28e4a42203edb67c86"
     secrets:
