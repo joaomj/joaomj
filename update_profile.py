@@ -99,50 +99,14 @@ def fetch_stats():
         "stars": sum(n["stargazerCount"] for n in u["repositories"]["nodes"]),
         "commits": commits,
     }
-    stats.update(loc([n["name"] for n in u["repositories"]["nodes"] if not n["isFork"]], u["id"]))
     return stats
-
-
-LOC_QUERY = """
-query($owner: String!, $name: String!, $id: ID!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    defaultBranchRef { target { ... on Commit {
-      history(first: 100, author: {id: $id}, after: $cursor) {
-        pageInfo { hasNextPage endCursor }
-        nodes { additions deletions }
-      }
-    } } }
-  }
-}"""
-
-
-def loc(repo_names, user_id):
-    # REST stats/contributors answers 202 forever to the Actions token,
-    # so walk own commits on the default branch via GraphQL instead
-    add = rem = 0
-    for name in repo_names:
-        cursor = None
-        try:
-            while True:
-                ref = graphql(LOC_QUERY, {"owner": USER, "name": name, "id": user_id, "cursor": cursor}, token=PRIV_TOKEN)["repository"]["defaultBranchRef"]
-                if ref is None:
-                    break  # empty repo
-                h = ref["target"]["history"]
-                add += sum(n["additions"] for n in h["nodes"])
-                rem += sum(n["deletions"] for n in h["nodes"])
-                if not h["pageInfo"]["hasNextPage"]:
-                    break
-                cursor = h["pageInfo"]["endCursor"]
-        except Exception as e:
-            print(f"loc {name}: {e}")
-    return {"loc_add": add, "loc_del": rem, "loc": add - rem}
 
 
 PALETTES = {
     "dark": {"bg": "#0d1117", "border": "#30363d", "art": "#8b949e", "h": "#58a6ff",
-             "k": "#ffa657", "v": "#c9d1d9", "d": "#484f58", "g": "#3fb950", "r": "#f85149"},
+             "k": "#ffa657", "v": "#c9d1d9", "d": "#484f58"},
     "light": {"bg": "#ffffff", "border": "#d0d7de", "art": "#57606a", "h": "#0969da",
-              "k": "#953800", "v": "#24292f", "d": "#afb8c1", "g": "#1a7f37", "r": "#cf222e"},
+              "k": "#953800", "v": "#24292f", "d": "#afb8c1"},
 }
 
 
@@ -167,8 +131,8 @@ def info_lines(s):
         [(f"{USER}@github ", "h"), ("\u2500" * (W - len(USER) - 8), "d")],
         [],
         kv("OS", "macOS, Linux"),
-        kv("Host", "AWS Cloud / Remote"),
-        kv("Kernel", "Senior AI Engineer"),
+        kv("Host", "Brazil / Remote worldwide"),
+        kv("Kernel", "Senior AI/ML Engineer"),
         kv("IDE", "Pi Agent"),
         [],
         kv("Languages.Programming", "Python, TypeScript, SQL, Bash"),
@@ -177,13 +141,10 @@ def info_lines(s):
         [],
         rule("Contact"),
         kv("Email", "jmarcos.engineer@pm.me"),
-        kv("LinkedIn", "in/joaomj"),
         [],
         rule("GitHub Stats"),
         kv2("Repos", f"{s['repos']} {{Contributed: {s['contributed']}}}", "Stars", n(s["stars"])),
         kv2("Commits", n(s["commits"]), "Followers", n(s["followers"])),
-        [("Lines of Code: ", "k"), (n(s["loc"]), "v"), (" ( ", "d"),
-         (n(s["loc_add"]) + "++", "g"), (", ", "d"), (n(s["loc_del"]) + "--", "r"), (" )", "d")],
     ]
 
 
