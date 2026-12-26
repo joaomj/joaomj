@@ -140,7 +140,7 @@ def info_lines(s):
         kv("Hobbies", "History, Tolkien, Dragon Ball Z"),
         [],
         rule("Contact"),
-        kv("Email", "jmarcos.engineer@pm.me"),
+        kv("Email", "noreply-github-marcos@proton.me"),
         [],
         rule("GitHub Stats"),
         kv2("Repos", f"{s['repos']} {{Contributed: {s['contributed']}}}", "Stars", n(s["stars"])),
