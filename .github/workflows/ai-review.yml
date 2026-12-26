@@ -1,22 +1,41 @@
 name: AI review
 
+# One review policy for every repository:
+# - a pull request opened against the default branch is reviewed once,
+#   automatically, so the check can gate the merge;
+# - a push after a pass ends green without a model call, and a push after a
+#   block is delta re-reviewed (cap of 3 rounds) by the shared workflow;
+# - commenting `/review` (write access only) re-reviews only the commits
+#   added since the last reviewed commit.
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: ["main"]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   ai-review:
-    uses: joaomj/pi-agent-config/.github/workflows/ai-review.yml@33afac26229acd33bb90a750d1526a66738285ac
+    # Concurrency lives at job level: at workflow level it is evaluated before
+    # the `if` below, so any PR comment could cancel a running review.
+    concurrency:
+      group: ai-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.author_association == 'OWNER' ||
+        github.event.comment.author_association == 'MEMBER' ||
+        github.event.comment.author_association == 'COLLABORATOR') &&
+       (github.event.comment.body == '/review' ||
+        startsWith(github.event.comment.body, '/review ')))
+    uses: joaomj/github-ci/.github/workflows/ai-review.yml@v1
     with:
-      config-ref: "5b09c4ab50cca7448c46eb28e4a42203edb67c86"
+      ci-ref: "v1"
     secrets:
-      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
