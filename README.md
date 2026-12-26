@@ -10,7 +10,7 @@
 
 Based in Brazil, working remotely and internationally — Portuguese and English. Open to remote contractor and consulting engagements worldwide.
 
-[Email](mailto:jmarcos.engineer@pm.me)
+[Email](mailto:noreply-github-marcos@proton.me)
 
 I build AI systems that survive production: retrieval over millions of scientific documents, agentic workflows on Bedrock, and the evaluations, observability, and guardrails that keep them honest long after the demo.
 
@@ -46,4 +46,4 @@ Python, TypeScript, SQL, and Bash daily; also GCP (BigQuery, Vertex AI), PyTorch
 
 ## Contact
 
-For remote contractor or consulting work — agentic systems, RAG, or productionising an AI system that has to survive contact with real users — email is the fastest way to reach me: [jmarcos.engineer@pm.me](mailto:jmarcos.engineer@pm.me).
+For remote contractor or consulting work — agentic systems, RAG, or productionising an AI system that has to survive contact with real users — email is the fastest way to reach me: [noreply-github-marcos@proton.me](mailto:noreply-github-marcos@proton.me).
